@@ -15,7 +15,7 @@ to the resulting `tree`.
 
 `BoxExpr` is already in the HIR (lowered from AST at
 `hir/rust-ast-lower-expr.cc:193`) but the backend visitor has no handler
-for it — it will fall through to the default `rust_unreachable()`.
+for it it will fall through to the default `rust_unreachable()`.
 
 ---
 
@@ -30,7 +30,7 @@ void visit (HIR::BoxExpr &expr) override;
 
 ---
 
-## Step 2: Add to rust-compile-compile-context.h — cache allocator decls
+## Step 2: Add to rust-compile-compile-context.h cache allocator decls
 
 ```cpp
 // In: gcc/rust/backend/rust-compile-context.h
@@ -42,11 +42,11 @@ void visit (HIR::BoxExpr &expr) override;
 
 ---
 
-## Step 3: Add to rust-compile-context.cc — build allocator extern decls
+## Step 3: Add to rust-compile-context.cc build allocator extern decls
 
 ```cpp
 // In: gcc/rust/backend/rust-compile-context.cc
-// New helper method — add after Context::Context() constructor
+// New helper method add after Context::Context() constructor
 
 tree
 Context::get_rust_alloc_fn ()
@@ -98,11 +98,11 @@ Context::get_rust_dealloc_fn ()
 
 ---
 
-## Step 4: The BoxExpr visitor — rust-compile-expr.cc
+## Step 4: The BoxExpr visitor rust-compile-expr.cc
 
 ```cpp
 // In: gcc/rust/backend/rust-compile-expr.cc
-// New method — add at the end of the file or near other special expr handlers
+// New method add at the end of the file or near other special expr handlers
 
 void
 CompileExpr::visit (HIR::BoxExpr &expr)
@@ -131,7 +131,7 @@ CompileExpr::visit (HIR::BoxExpr &expr)
   tree raw_alloc = build_call_expr (alloc_fn, 2, size_of_t, align_of_t);
 
   // Mark the call as non-null-returning (hint for GCC optimisers)
-  // This is conservative — a null return means OOM, handled separately
+  // This is conservative a null return means OOM, handled separately
   CALL_EXPR_MUST_TAIL_CALL (raw_alloc) = 0;
 
   // Save to a temporary so we don't call alloc twice
@@ -202,7 +202,7 @@ fn main() -> i32 {
 ## Notes for Reviewer
 
 - `TYPE_SIZE_UNIT` returns the size in bytes (a `tree` of `size_type_node`)
-- `TYPE_ALIGN_UNIT` returns alignment in bytes (an `unsigned int` — we wrap in `build_int_cst`)
-- The cast pattern (`fold_convert_loc + INDIRECT_REF`) is the same pattern used in `rust-compile-expr.cc:1829` for fat pointer construction — consistent with existing code
+- `TYPE_ALIGN_UNIT` returns alignment in bytes (an `unsigned int` we wrap in `build_int_cst`)
+- The cast pattern (`fold_convert_loc + INDIRECT_REF`) is the same pattern used in `rust-compile-expr.cc:1829` for fat pointer construction consistent with existing code
 - The `Box<T>` representation here is `*mut T` directly; the `owned_box` lang item maps Box to this representation in typecheck
 - Full `Box::drop` lowering (calling `__rust_dealloc`) depends on the Drop trait pass (Phase 3), which calls `drop_in_place` at scope exit
