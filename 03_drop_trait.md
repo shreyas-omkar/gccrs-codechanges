@@ -1,17 +1,17 @@
 # Code Change: Drop Trait Detection and Drop Elaboration Pass
 **Files:**
-- `gcc/rust/typecheck/rust-tyty.h` — add `drop_fn_id` to ADTType
-- `gcc/rust/typecheck/rust-hir-type-check-item.cc` — detect `impl Drop`
-- `gcc/rust/backend/rust-compile-context.h/.cc` — `lookup_drop_fn` map
-- `gcc/rust/checks/errors/rust-drop-check.cc` — NEW FILE (drop elaboration pass)
-- `gcc/rust/checks/errors/rust-drop-check.h` — NEW FILE (header)
-- `gcc/rust/Make-lang.in` — add new files to build
+- `gcc/rust/typecheck/rust-tyty.h` add `drop_fn_id` to ADTType
+- `gcc/rust/typecheck/rust-hir-type-check-item.cc` detect `impl Drop`
+- `gcc/rust/backend/rust-compile-context.h/.cc` `lookup_drop_fn` map
+- `gcc/rust/checks/errors/rust-drop-check.cc` NEW FILE (drop elaboration pass)
+- `gcc/rust/checks/errors/rust-drop-check.h` NEW FILE (header)
+- `gcc/rust/Make-lang.in` add new files to build
 
 **Phase:** Drop trait project (also required by Phase 3 drop_in_place)
 
 ---
 
-## Step 1: TyTy::ADTType — add drop_fn_id field
+## Step 1: TyTy::ADTType add drop_fn_id field
 
 ```cpp
 // In: gcc/rust/typecheck/rust-tyty.h
@@ -33,7 +33,7 @@ public:
 
 ---
 
-## Step 2: TypeCheckItem — detect impl Drop
+## Step 2: TypeCheckItem detect impl Drop
 
 ```cpp
 // In: gcc/rust/typecheck/rust-hir-type-check-item.cc
@@ -97,7 +97,7 @@ TypeCheckItem::visit (HIR::ImplBlock &impl)
 
 ---
 
-## Step 3: Drop Elaboration Pass — new file rust-drop-check.h
+## Step 3: Drop Elaboration Pass new file rust-drop-check.h
 
 ```cpp
 // NEW FILE: gcc/rust/checks/errors/rust-drop-check.h
@@ -149,7 +149,7 @@ private:
 
 ---
 
-## Step 4: Drop Elaboration Pass — rust-drop-check.cc
+## Step 4: Drop Elaboration Pass rust-drop-check.cc
 
 ```cpp
 // NEW FILE: gcc/rust/checks/errors/rust-drop-check.cc
@@ -175,7 +175,7 @@ DropElaborationPass::visit (HIR::BlockExpr &block)
   // Enter a new scope
   scope_stack.push_back ({});
 
-  // Visit all statements — this will call visit(LetStmt) for each binding
+  // Visit all statements this will call visit(LetStmt) for each binding
   for (auto &stmt : block.get_statements ())
     stmt->accept_vis (*this);
 
