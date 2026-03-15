@@ -19,13 +19,13 @@
   static constexpr auto &VOLATILE_LOAD             = "volatile_load";
   static constexpr auto &VOLATILE_STORE            = "volatile_store";
   static constexpr auto &DROP_IN_PLACE             = "drop_in_place";
-  // NEEDS_DROP already has 1 hit — confirm and ensure it's wired
+  // NEEDS_DROP already has 1 hit confirm and ensure it's wired
   static constexpr auto &NEEDS_DROP                = "needs_drop";
 ```
 
 ---
 
-## Step 2: Register in the dispatch map — rust-compile-intrinsic.cc
+## Step 2: Register in the dispatch map rust-compile-intrinsic.cc
 
 ```cpp
 // In: gcc/rust/backend/rust-compile-intrinsic.cc
@@ -41,7 +41,7 @@
 
 ---
 
-## Step 3: Handler declarations — rust-intrinsic-handlers.h
+## Step 3: Handler declarations rust-intrinsic-handlers.h
 
 ```cpp
 // In: gcc/rust/backend/rust-intrinsic-handlers.h
@@ -56,7 +56,7 @@ tree needs_drop     (Context *ctx, TyTy::FnType *fntype);
 
 ---
 
-## Step 4: Handler implementations — rust-intrinsic-handlers.cc
+## Step 4: Handler implementations rust-intrinsic-handlers.cc
 
 ```cpp
 // ─────────────────────────────────────────────────────────────────────────
@@ -144,7 +144,7 @@ handlers::volatile_load (Context *ctx, TyTy::FnType *fntype)
 
   // Build: *src  (INDIRECT_REF)
   tree deref = build1 (INDIRECT_REF, elem_type, src_ptr);
-  // Mark as volatile — forces actual memory read, no hoisting
+  // Mark as volatile forces actual memory read, no hoisting
   TREE_THIS_VOLATILE (deref) = 1;
   TREE_SIDE_EFFECTS (deref)  = 1;
 
@@ -308,5 +308,5 @@ fn main() -> i32 {
 #![feature(no_core, lang_items)]
 #![no_core]
 // ... (similar minimal setup) ...
-// volatile_store writes, volatile_load reads — verify same value
+// volatile_store writes, volatile_load reads verify same value
 ```
